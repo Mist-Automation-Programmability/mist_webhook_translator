@@ -1,0 +1,38 @@
+.help {
+    max-height: 75vh;
+}
+
+.help p {
+    margin: 0 0 var(--wt-space-2);
+}
+
+.steps {
+    padding-left: var(--wt-space-5);
+    margin: var(--wt-space-4) 0;
+}
+
+.steps > li {
+    margin-bottom: var(--wt-space-4);
+}
+
+.steps h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: var(--wt-space-1);
+}
+
+.steps ul {
+    margin: 0 0 var(--wt-space-2);
+    padding-left: var(--wt-space-5);
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: var(--wt-space-1);
+}
+
+code {
+    font-family: var(--wt-mono);
+    font-size: 12px;
+}

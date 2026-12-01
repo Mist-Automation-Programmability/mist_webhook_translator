@@ -1,9 +1,11 @@
 import { Component, Inject, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
-interface DataElement {
+export interface ConfirmData {
     message: string[],
-    color: string
+    title?: string,
+    confirmLabel?: string,
+    danger?: boolean
 }
 
 @Component({
@@ -15,7 +17,7 @@ interface DataElement {
 export class WarningDialog {
     constructor(
         public dialogRef: MatDialogRef<WarningDialog>,
-        @Inject(MAT_DIALOG_DATA) public data: DataElement
+        @Inject(MAT_DIALOG_DATA) public data: ConfirmData
     ) { }
 
     

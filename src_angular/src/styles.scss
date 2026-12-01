@@ -55,182 +55,275 @@ $mist-primary: mat.m2-define-palette($mist-blue-palette, 900, 300, 900);
 $mist-accent: mat.m2-define-palette($mist-green-palette, 800, 300, 900);
 $mist-warn: mat.m2-define-palette($mist-red-palette, 800, 300, 900);
 
-
-            
-$mist-typography-styles-headline1: mat.m2-define-typography-level(
-  $font-family: unquote("Roboto"),
-  $font-size: 34px
-);
-$mist-typography-styles-headline2: mat.m2-define-typography-level(
-  $font-family: unquote("Roboto"),
-  $font-size: 30px
-);
-$mist-typography-styles-headline3: mat.m2-define-typography-level(
-  $font-family: unquote("Roboto"),
-  $font-size: 24px
-);
-$mist-typography-styles-headline4: mat.m2-define-typography-level(
-  $font-family: unquote("Roboto"),
-  $font-size: 22px
-);
-$mist-typography-styles-headline5: mat.m2-define-typography-level(
-  $font-family: unquote("Roboto"),
-  $font-size: 18px
-);
-$mist-typography-styles-headline6: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 16px
-);
-$mist-typography-styles-body1: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 12px
-);
-$mist-typography-styles-body2: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 12px
-);
-$mist-typography-styles-subtitle1: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-  $font-size: 14px
-);
-$mist-typography-styles-subtitle2: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 11px
-);
-$mist-typography-styles-button: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 12px
-);
-$mist-typography-styles-overline: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 12px
-);
-$mist-typography-styles-caption: mat.m2-define-typography-level(
-    $font-family: unquote("Roboto"),
-    $font-size: 10px
-);
+$mist-font-family: 'Roboto, "Helvetica Neue", sans-serif';
 $mist-typography-config: mat.m2-define-typography-config(
-  $headline-1: $mist-typography-styles-headline1,
-  $headline-2: $mist-typography-styles-headline2,
-  $headline-3: $mist-typography-styles-headline3,
-  $headline-4: $mist-typography-styles-headline4,
-  $headline-5: $mist-typography-styles-headline5,
-  $headline-6: $mist-typography-styles-headline6,
-  $body-1: $mist-typography-styles-body1,
-  $body-2: $mist-typography-styles-body2,
-  $subtitle-2: $mist-typography-styles-subtitle2,
-  $caption: $mist-typography-styles-caption,
+    $font-family: $mist-font-family,
+    $headline-5: mat.m2-define-typography-level(24px, 32px, 400),
+    $headline-6: mat.m2-define-typography-level(18px, 28px, 500),
+    $subtitle-1: mat.m2-define-typography-level(15px, 24px, 400),
+    $subtitle-2: mat.m2-define-typography-level(14px, 22px, 500),
+    $body-1: mat.m2-define-typography-level(14px, 22px, 400),
+    $body-2: mat.m2-define-typography-level(14px, 20px, 400),
+    $caption: mat.m2-define-typography-level(12px, 18px, 400),
+    $button: mat.m2-define-typography-level(14px, 14px, 500)
 );
 
-$mist-theme: mat.m2-define-light-theme((color:(primary:$mist-primary, accent: $mist-accent, warn: $mist-warn),
-            typography: $mist-typography-config
-        ));
+$mist-theme: mat.m2-define-light-theme((
+    color: (primary: $mist-primary, accent: $mist-accent, warn: $mist-warn),
+    typography: $mist-typography-config,
+    density: 0
+));
 
-
-//$mist-typography: mat.define-typography-config($font-family: Roboto, $font-size: 85%);
 @include mat.elevation-classes();
 @include mat.app-background();
 @include mat.all-component-themes($mist-theme);
+@include mat.typography-hierarchy($mist-typography-config);
 
-/* You can add global styles to this file, and also import other style files */
-/* You can add global styles to this file, and also import other style files */
+
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
+:root {
+    --wt-bg: #f3f5f7;
+    --wt-surface: #ffffff;
+    --wt-surface-muted: #f8fafb;
+    --wt-border: #dfe4e8;
+    --wt-text: #1d2933;
+    --wt-text-muted: #5e6b76;
+    --wt-primary: #015c95;
+    --wt-primary-soft: #e6f2f9;
+    --wt-success: #2e7d32;
+    --wt-success-soft: #e8f5e9;
+    --wt-warning: #a15c00;
+    --wt-warning-soft: #fff4e0;
+    --wt-danger: #b3261e;
+    --wt-danger-soft: #fdecea;
+    --wt-radius: 6px;
+    --wt-radius-sm: 4px;
+    --wt-header-height: 60px;
+    --wt-space-1: 4px;
+    --wt-space-2: 8px;
+    --wt-space-3: 12px;
+    --wt-space-4: 16px;
+    --wt-space-5: 24px;
+    --wt-space-6: 32px;
+    --wt-mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
 
 html,
 body {
     height: 100%;
-    background-color: #ececec;
 }
 
 body {
     margin: 0;
+    background: var(--wt-bg);
+    color: var(--wt-text);
     font-family: Roboto, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
-
-.flex {
-    display: flex !important;
+h1, h2, h3,
+.mat-typography h1,
+.mat-typography h2,
+.mat-typography h3 {
+    margin: 0;
+    color: var(--wt-text);
 }
 
-.flex.fxflex {
-    flex: 1 1 0%;
+.mat-typography .panel-header p,
+.mat-typography .state-panel p {
+    margin: 0;
 }
 
-.flex.row {
-    flex-direction: row;
+a {
+    color: var(--wt-primary);
 }
 
-.flex.row.wrap {
-    flex-flow: row wrap;
+/* ------------------------------------------------------------------ */
+/* Layout helpers                                                      */
+/* ------------------------------------------------------------------ */
+.page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--wt-space-5) var(--wt-space-5) var(--wt-space-6);
 }
 
-.flex.column {
-    flex-direction: column;
+.page.narrow {
+    max-width: 720px;
 }
 
-.flex.start-center {
-    place-content: start;
-    align-items: center;
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--wt-space-4);
+    margin-bottom: var(--wt-space-5);
 }
 
-.flex.start-stretch {
-    place-content: start;
-    align-items: stretch;
-}
-
-.flex.center-center {
-    place-content: center;
-    align-items: center;
-}
-
-.flex.center-stretch {
-    place-content: center;
-    align-items: stretch;
-}
-
-.flex.space-between-center {
-    place-content: space-between;
-    align-items: center;
-}
-
-.flex.space-between-end {
-    place-content: space-between;
-    align-items: end;
-}
-
-.flex.space-between-stretch {
-    place-content: space-between;
-    align-items: stretch;
-}
-
-.flex.end-center {
-    justify-content: flex-end;align-items: center; align-content: center;
-}
-
-.flex.stretch {
-    /* flex row*/
-    align-items: stretch;
-}
-
-// Specific component overrides, pieces that are not in line with the general theming
-// Handle buttons appropriately, with respect to line-height
-.mat-raised-button,
-.mat-stroked-button,
-.mat-flat-button {
-    padding: 0 1.15em;
-    margin: 0 .65em;
-    min-width: 3em;
-    line-height: 36.4px
-}
-
-.mat-standard-chip {
-    padding: .5em .85em;
-    min-height: 2.5em;
-}
-
-.material-icons {
+.page-header h1 {
     font-size: 24px;
-    font-family: 'Material Icons', 'Material Icons';
-    .mat-badge-content {
-        font-family: 'Roboto';
-    }
+    line-height: 32px;
+    font-weight: 500;
 }
+
+.muted {
+    color: var(--wt-text-muted);
+}
+
+.mono {
+    font-family: var(--wt-mono);
+    font-size: 12px;
+}
+
+.spacer {
+    flex: 1 1 auto;
+}
+
+.panel {
+    background: var(--wt-surface);
+    border: 1px solid var(--wt-border);
+    border-radius: var(--wt-radius);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: var(--wt-space-3);
+    padding: var(--wt-space-4) var(--wt-space-5);
+    border-bottom: 1px solid var(--wt-border);
+}
+
+.panel-header button {
+    flex: none;
+    white-space: nowrap;
+}
+
+.panel-header h2 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+}
+
+.panel-header p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.panel-body {
+    padding: var(--wt-space-4) var(--wt-space-5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Feedback                                                            */
+/* ------------------------------------------------------------------ */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--wt-space-2);
+    padding: var(--wt-space-3) var(--wt-space-4);
+    border-radius: var(--wt-radius-sm);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.alert-error {
+    background: var(--wt-danger-soft);
+    color: var(--wt-danger);
+}
+
+.alert-warning {
+    background: var(--wt-warning-soft);
+    color: var(--wt-warning);
+}
+
+.alert-info {
+    background: var(--wt-primary-soft);
+    color: var(--wt-primary);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--wt-space-1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+.badge-danger {
+    background: var(--wt-danger-soft);
+    color: var(--wt-danger);
+}
+
+.badge-success {
+    background: var(--wt-success-soft);
+    color: var(--wt-success);
+}
+
+.badge-warning {
+    background: var(--wt-warning-soft);
+    color: var(--wt-warning);
+}
+
+.badge-neutral {
+    background: var(--wt-surface-muted);
+    color: var(--wt-text-muted);
+    border: 1px solid var(--wt-border);
+}
+
+.state-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--wt-space-3);
+    padding: var(--wt-space-6) var(--wt-space-5);
+    text-align: center;
+    color: var(--wt-text-muted);
+}
+
+.state-panel h2 {
+    font-size: 18px;
+    font-weight: 500;
+}
+
+.state-panel p {
+    margin: 0;
+    max-width: 520px;
+}
+
+.button-spinner {
+    display: inline-block;
+    margin-right: var(--wt-space-2);
+    vertical-align: middle;
+}
+
+.full-width {
+    width: 100%;
+}
+
+/* Dense form fields used inside tables and toolbars */
+.dense-field {
+    @include mat.form-field-density(-4);
+    @include mat.select-density(-2);
+}
+
+/* Material icons font */
+.material-icons {
+    font-family: 'Material Icons';
+}
+
+/* Legacy flex helpers kept for compatibility */
+.flex { display: flex !important; }
+.flex.row { flex-direction: row; }
+.flex.column { flex-direction: column; }
+.flex.start-center { place-content: start; align-items: center; }
+.flex.center-center { place-content: center; align-items: center; }
+.flex.space-between-center { place-content: space-between; align-items: center; }
+.flex.end-center { justify-content: flex-end; align-items: center; }

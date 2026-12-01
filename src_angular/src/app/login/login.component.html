@@ -1,58 +1,76 @@
-<div class="login-card-outer">
+<div class="auth-page">
+  <section class="auth-card panel" aria-labelledby="login-title">
+    <div class="auth-intro">
+      <h1 id="login-title">Sign in</h1>
+      <p class="muted">Use your Juniper Mist account to forward Mist webhooks to Slack and Microsoft Teams.</p>
+    </div>
 
-  <div class="login-form-outer flex column">
-    <div class="login-form-inner">
+    <form [formGroup]="frmStepLogin" (ngSubmit)="submitCredentials()" class="auth-form" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Mist cloud</mat-label>
+        <mat-select formControlName="host">
+          @for (host of hosts; track host.value) {
+            <mat-option [value]="host.value">{{host.viewValue}}</mat-option>
+          }
+        </mat-select>
+        @if (hosts_loading) {
+          <mat-hint>Loading Mist clouds…</mat-hint>
+        }
+      </mat-form-field>
 
-      <div [formGroup]="frmStepLogin" class="login-form-inputs mat-elevation-z1 flex column">
-        <h1>Log In with your Mist Account</h1>
-        <mat-form-field appearance="outline">
-          <mat-label>Mist Cloud</mat-label>
-          <mat-select formControlName="host">
-            @for (host of hosts ; track host) {
-              <mat-option [value]="host.value">
-                {{host.viewValue}}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Email</mat-label>
-          <input matInput formControlName="username" type="email">
-        </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="username" type="email" autocomplete="username" required cdkFocusInitial>
+        @if (frmStepLogin.controls['username'].touched && frmStepLogin.controls['username'].invalid) {
+          <mat-error>Enter a valid email address</mat-error>
+        }
+      </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
-          <input matInput type="password" formControlName="password" (keydown.enter)="submitCredentials()" />
-        </mat-form-field>
-        <div style="margin-bottom: 1em; min-height: 20px;">
-          <span style="color:red; font-weight: normal; ">{{error_message}}</span>
-        </div>
-        <div></div>
-        <button mat-raised-button color="primary" (click)="submitCredentials()">
-          Log In
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password" [type]="show_password ? 'text' : 'password'" autocomplete="current-password" required>
+        <button mat-icon-button matSuffix type="button" (click)="show_password = !show_password"
+          [attr.aria-label]="show_password ? 'Hide password' : 'Show password'" [attr.aria-pressed]="show_password">
+          <mat-icon>{{show_password ? 'visibility_off' : 'visibility'}}</mat-icon>
         </button>
-      </div>
+        @if (frmStepLogin.controls['password'].touched && frmStepLogin.controls['password'].invalid) {
+          <mat-error>Enter your password</mat-error>
+        }
+      </mat-form-field>
 
-      @if (loading || hosts_loading) {
-        <div class="loading flex row">
-          <div class="flex column">
-            <mat-spinner strokeWidth=3></mat-spinner>
-          </div>
+      @if (error_message) {
+        <div class="alert alert-error" role="alert">
+          <span>{{error_message}}</span>
         </div>
       }
-    </div>
-  </div>
-  <div class="disclaimer">
-    <div>
-      {{disclaimer}}
-    </div>
-  </div>
-  <div class="source">
-    @if (github_url) {
-      <a href={{github_url}} target="_blank"><img src="static/images/github.png"></a>
-    }
-    @if (docker_url) {
-      <a href={{docker_url}} target="_blank"><img src="static/images/docker.png"></a>
-    }
-  </div>
+
+      <button mat-flat-button color="primary" type="submit" class="submit" [disabled]="loading || hosts_loading">
+        @if (loading) {
+          <mat-spinner diameter="18" strokeWidth="2" class="button-spinner"></mat-spinner>
+          Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+    </form>
+  </section>
+
+  @if (disclaimer) {
+    <p class="disclaimer muted">{{disclaimer}}</p>
+  }
+
+  @if (github_url || docker_url) {
+    <nav class="source-links" aria-label="Project links">
+      @if (github_url) {
+        <a [href]="github_url" target="_blank" rel="noopener">
+          <img src="/static/images/github.png" alt="" aria-hidden="true"> GitHub
+        </a>
+      }
+      @if (docker_url) {
+        <a [href]="docker_url" target="_blank" rel="noopener">
+          <img src="/static/images/docker.png" alt="" aria-hidden="true"> Docker Hub
+        </a>
+      }
+    </nav>
+  }
 </div>

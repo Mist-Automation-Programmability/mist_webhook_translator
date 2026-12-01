@@ -1,25 +1,65 @@
-<div class="flex row flex-end-center nav">
-  <div class="flex row start">
-    <button mat-icon-button color="primary" aria-label="Example icon button with a heart icon" (click)="logout()" matTooltip="Log Out">
-      <mat-icon>logout</mat-icon>
-    </button>
+<div class="page narrow">
+  <div class="page-header">
+    <div>
+      <h1>Select an organization</h1>
+      <p class="muted subtitle">Organizations where your account has the admin role.</p>
+    </div>
   </div>
-</div>
-<div class="flex row center-center" style="height: 20em; max-height: 100%;">
-  <mat-card class="card-outer flex column" style="max-width: 90%;">
-    <mat-form-field apparence="outline" style="width: 30em; max-width: 100%">
-      <mat-label>Organization</mat-label>
-      <mat-select [(value)]="org_id">
-        @for (org of orgs; track org) {
-          <mat-option [value]=org.org_id>
-            {{org.name}}
-          </mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
 
-    <button mat-raised-button color="primary" (click)="submitOrg()" [disabled]="!org_id">
-      Select
-    </button>
-  </mat-card>
+  <section class="panel" aria-labelledby="org-list-title">
+    <h2 id="org-list-title" class="cdk-visually-hidden">Organizations</h2>
+
+    @if (loading) {
+      <div class="state-panel" role="status">
+        <mat-spinner diameter="32" strokeWidth="3"></mat-spinner>
+        <span>Loading organizations…</span>
+      </div>
+    } @else if (error_mess) {
+      <div class="state-panel danger" role="alert">
+        <h2>Unable to load organizations</h2>
+        <p>{{error_mess}}</p>
+        <button mat-stroked-button color="primary" (click)="loadOrgs()">Try again</button>
+      </div>
+    } @else if (orgs.length === 0) {
+      <div class="state-panel">
+        <h2>No organization available</h2>
+        <p>Your Mist account does not have the admin role on any organization. Ask an organization admin to grant you access, then sign in again.</p>
+      </div>
+    } @else {
+      @if (orgs.length > 5) {
+        <div class="search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width dense-field">
+            <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+            <mat-label>Search by name or org ID</mat-label>
+            <input matInput [(ngModel)]="search" autocomplete="off">
+            @if (search) {
+              <button mat-icon-button matSuffix (click)="search = ''" aria-label="Clear search">
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+        </div>
+      }
+
+      <nav class="org-list" aria-label="Organizations">
+        @for (org of filteredOrgs; track org.org_id) {
+          <a class="org-item" [routerLink]="['/config', org.org_id]" [class.banned]="org.banned">
+            <span class="org-text">
+              <span class="org-name">{{org.name}}</span>
+              <span class="org-id mono">{{org.org_id}}</span>
+            </span>
+            @if (org.banned) {
+              <span class="badge badge-danger">Banned</span>
+            }
+            <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+          </a>
+        } @empty {
+          <div class="state-panel">
+            <p>No organization matches “{{search}}”.</p>
+          </div>
+        }
+      </nav>
+      <div class="list-footer muted">{{filteredOrgs.length}} of {{orgs.length}} organizations</div>
+    }
+  </section>
 </div>
