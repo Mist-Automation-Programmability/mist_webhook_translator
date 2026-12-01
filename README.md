@@ -79,6 +79,8 @@ MONGO_PORT | integer | 27017 | Mongo server port |
 MONGO_DB | string | translator | Mongo Database name |
 MONGO_KEY | string |  | Used to encrypt data in the DB. Can be generated with `python -c 'import secrets; print(secrets.token_hex(16))'` |
 ABOUT_TOKEN | string | secret_token | used to "hide" server status URL. The URL `/status/about/<string:token>` is exposing some basic status info about this app |
+BANNED_ORGS | string |  | Comma-separated list of Mist org_ids to ban. Webhook messages from these orgs are dropped as early as possible (acknowledged with HTTP 200 without any processing), and admins of these orgs cannot access or configure them from the UI |
+BANNED_ORGS_CONTACT | string |  | Contact displayed in the UI to the admins of a banned org ("Please contact <BANNED_ORGS_CONTACT> for more information."). Defaults to "the administrator of this application" |
 
 
 ## Deploy the Standalone Application
