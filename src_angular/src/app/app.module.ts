@@ -1,6 +1,6 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { HttpClientModule, HttpClientJsonpModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withJsonpSupport, withXhr } from '@angular/common/http';
 import { APP_BASE_HREF } from '@angular/common';
 
 import { ReactiveFormsModule } from '@angular/forms';
@@ -51,63 +51,56 @@ import { HelpDialog } from '@src/app/dashboard/help/help.component';
 import { TypeofPipe } from '@src/app/common/pipe-typeof';
 
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    LoginComponent, TwoFactorDialog,
-    DashboardComponent, HelpDialog,
-    ErrorDialog, WarningDialog,
-    OrgComponent,
-    StartsWithPipe,
-    MapToArrayPipe, TypeofPipe
-  ],
-  imports: [
-    BrowserModule,
-    AppRoutingModule,
-    BrowserAnimationsModule,
-    ReactiveFormsModule,
-    HttpClientModule,
-    HttpClientJsonpModule,
-    MatButtonModule,
-    MatExpansionModule,
-    MatChipsModule,
-    MatDatepickerModule,
-    MatSelectModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatMenuModule,
-    MatStepperModule,
-    MatDividerModule,
-    MatCardModule,
-    MatGridListModule,
-    MatProgressSpinnerModule,
-    MatRadioModule,
-    MatSlideToggleModule,
-    MatTableModule,
-    MatCheckboxModule,
-    MatProgressBarModule,
-    MatSortModule,
-    MatTabsModule,
-    MatToolbarModule,
-    MatTooltipModule,
-    MatPaginatorModule,
-    MatDialogModule,
-    FormsModule,
-    MatIconModule,
-    MatSnackBarModule,
-    NgbModule
-  ],
-  providers: [
-    {
-      provide: MatRadioModule,
-      useValue: { color: 'accent' },
-    }, {
-      provide: APP_BASE_HREF,
-      useValue: ''
-    }
-  ],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        LoginComponent, TwoFactorDialog,
+        DashboardComponent, HelpDialog,
+        ErrorDialog, WarningDialog,
+        OrgComponent,
+        StartsWithPipe,
+        MapToArrayPipe, TypeofPipe
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        AppRoutingModule,
+        BrowserAnimationsModule,
+        ReactiveFormsModule,
+        MatButtonModule,
+        MatExpansionModule,
+        MatChipsModule,
+        MatDatepickerModule,
+        MatSelectModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatMenuModule,
+        MatStepperModule,
+        MatDividerModule,
+        MatCardModule,
+        MatGridListModule,
+        MatProgressSpinnerModule,
+        MatRadioModule,
+        MatSlideToggleModule,
+        MatTableModule,
+        MatCheckboxModule,
+        MatProgressBarModule,
+        MatSortModule,
+        MatTabsModule,
+        MatToolbarModule,
+        MatTooltipModule,
+        MatPaginatorModule,
+        MatDialogModule,
+        FormsModule,
+        MatIconModule,
+        MatSnackBarModule,
+        NgbModule], providers: [
+        {
+            provide: MatRadioModule,
+            useValue: { color: 'accent' },
+        }, {
+            provide: APP_BASE_HREF,
+            useValue: ''
+        },
+        provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport())
+    ] })
 export class AppModule {
   // Diagnostic only: inspect router configuration
   constructor(router: Router) {
