@@ -3,7 +3,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
     selector: 'login-2fa',
-    templateUrl: 'login-2fa.html',
+    templateUrl: 'login-2FA.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
@@ -12,7 +12,8 @@ export class TwoFactorDialog {
     constructor(public dialogRef: MatDialogRef<TwoFactorDialog>) { }
 
     close2FA() {
-        this.dialogRef.close(this.twoFactor);
+        const code = (this.twoFactor || '').trim();
+        if (code) this.dialogRef.close(code);
     }
     cancel2FA(): void {
         this.dialogRef.close();

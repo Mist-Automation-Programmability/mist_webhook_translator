@@ -1,28 +1,15 @@
-<style>
-    /* Chrome, Safari, Edge, Opera */
-    
-    input::-webkit-outer-spin-button,
-    input::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-    }
-    /* Firefox */
-    
-    input[type=number] {
-        -moz-appearance: textfield;
-    }
-    mat-mdc-input-element.input {
-        margin-top: .5em;
-    }
-</style>
-<h1 mat-dialog-title>2FA Code Required</h1>
-<div mat-dialog-content>
-    <mat-form-field appearance="outline" style="margin: 1em 0;">
-        <mat-label>Code</mat-label>
-        <input matInput type="number" [(ngModel)]="twoFactor" (keydown.enter)="close2FA()" cdkFocusInitial/>
+<form (ngSubmit)="close2FA()">
+  <h2 mat-dialog-title>Two-factor authentication</h2>
+  <mat-dialog-content>
+    <p class="muted">Enter the 6-digit code from your authenticator app.</p>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Verification code</mat-label>
+      <input matInput name="twoFactor" [(ngModel)]="twoFactor" inputmode="numeric" autocomplete="one-time-code"
+        maxlength="8" pattern="[0-9]*" required cdkFocusInitial />
     </mat-form-field>
-</div>
-<div mat-dialog-actions style="display: flex;justify-content: space-around;">
-    <button mat-button (click)="cancel2FA()">Cancel</button>
-    <button mat-raised-button color="primary" [mat-dialog-close]="twoFactor" type="submit">Verify</button>
-</div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancel2FA()">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="!twoFactor">Verify</button>
+  </mat-dialog-actions>
+</form>

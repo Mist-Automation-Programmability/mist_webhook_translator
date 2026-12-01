@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -65,6 +66,7 @@ import { TypeofPipe } from '@src/app/common/pipe-typeof';
         BrowserAnimationsModule,
         ReactiveFormsModule,
         MatButtonModule,
+        MatButtonToggleModule,
         MatExpansionModule,
         MatChipsModule,
         MatDatepickerModule,

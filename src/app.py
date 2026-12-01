@@ -10,6 +10,7 @@ from flask import Flask, session, request, render_template
 from dotenv import load_dotenv
 from mwtt import Console
 from routes import api_login, api_orgs, api_webhooks, collector
+from routes.common import BannedOrgs, check_privilege
 from models.org_settings import OrgSettings
 
 
@@ -43,6 +44,7 @@ APP_DISCLAIMER = os.getenv("APP_DISCLAIMER")
 GITHUB_URL = os.getenv("GITHUB_URL")
 DOCKER_URL = os.getenv("DOCKER_URL")
 MIST_HOSTS = os.getenv("MIST_HOSTS")
+BANNED_ORGS = BannedOrgs(os.getenv("BANNED_ORGS"), os.getenv("BANNED_ORGS_CONTACT"))
 
 
 if WH_HTTPS:
@@ -95,6 +97,7 @@ def display_conf():
     console.info(f"MongoDb Database  : {MONGO_DB}")
     console.info(f"Webhooks collector: {WH_COLLECTOR}/<org_id>")
     console.info(f"About Token       : {ABOUT_TOKEN}")
+    console.info(f"Banned Orgs       : {len(BANNED_ORGS.org_ids)}")
 
 
 ###########################
@@ -145,6 +148,18 @@ def login_required(view):
             return "Session not found", 401
         else:
             return view(**kwargs)
+
+    return wrapped_view
+
+
+def org_not_banned(view):
+    """Block banned orgs, only for users who are admin of the org (others keep getting 404)."""
+    @functools.wraps(view)
+    def wrapped_view(org_id, **kwargs):
+        if BANNED_ORGS.is_banned(org_id) and check_privilege(session, html.escape(org_id)):
+            console.warning(f"access denied to banned org {html.escape(org_id)}")
+            return BANNED_ORGS.response()
+        return view(org_id=org_id, **kwargs)
 
     return wrapped_view
 
@@ -210,11 +225,12 @@ def logout():
 @app.route("/api/orgs", methods=["GET"])
 @login_required
 def apiOrgs():
-    return api_orgs.apiOrgsGet(session)
+    return api_orgs.apiOrgsGet(session, BANNED_ORGS)
 
 
 @app.route("/api/orgs/settings/<string:org_id>", methods=["GET", "POST", "DELETE"])
 @login_required
+@org_not_banned
 def apiOrgsSettings(org_id):
     if request.method == "GET":
         return api_orgs.apiOrgsSettingsGet(
@@ -234,6 +250,7 @@ def apiOrgsSettings(org_id):
 
 @app.route("/api/orgs/webhook/<string:org_id>", methods=["GET", "POST"])
 @login_required
+@org_not_banned
 def apiOrgWehooks(org_id):
     if request.method == "GET":
         return api_webhooks.apiWebhooksGet(session, html.escape(org_id), WH_COLLECTOR)
@@ -245,6 +262,10 @@ def apiOrgWehooks(org_id):
 
 @app.route("/webhooks/<string:org_id>", methods=["POST"])
 def whCollector(org_id):
+    # Drop before any body parsing, DB lookup or logging to spare host resources.
+    # 200 so Mist does not retry.
+    if BANNED_ORGS.is_banned(org_id):
+        return "", 200
     return collector.whCollectorPost(request, html.escape(org_id), ORG_SETTINGS)
 
 

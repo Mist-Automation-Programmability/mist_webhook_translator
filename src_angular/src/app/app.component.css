@@ -1,0 +1,73 @@
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--wt-space-3);
+    height: var(--wt-header-height);
+    padding: 0 var(--wt-space-5);
+    background: var(--wt-surface);
+    border-bottom: 1px solid var(--wt-border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--wt-space-3);
+    color: var(--wt-text);
+    text-decoration: none;
+}
+
+.brand img {
+    height: 28px;
+}
+
+.brand-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--wt-border);
+}
+
+.brand-name {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .2px;
+}
+
+.user {
+    display: flex;
+    align-items: center;
+    gap: var(--wt-space-2);
+    color: var(--wt-text-muted);
+    font-size: 13px;
+    min-width: 0;
+}
+
+.user-email {
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.app-main {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 600px) {
+    .app-header {
+        padding: 0 var(--wt-space-3);
+    }
+
+    .brand-divider,
+    .user-email {
+        display: none;
+    }
+}

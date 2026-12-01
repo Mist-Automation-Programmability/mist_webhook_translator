@@ -1,57 +1,45 @@
-<div class="flex column">
-    <mat-dialog-content style="max-height: 85vh;">
-        <!-- <img alt="How does it work?" src="/static/images/config.png" style="width: 100%;" />
-        <mat-divider></mat-divider> -->
-        <div>
-            <h2>INFO</h2>
-            <div>This application is build to receive Webhook messages from Mist and forward them to Slack/Teams. To do so, it requires some configuration.</div>
-            <div>It will automatically configuring the Mist Webhooks in your organization based on the topics you enable.</div>
-            <mat-divider style="margin: 2em 0 .5em;"></mat-divider>
-            <h3>Webhook Topics</h3>
-            <div>
-                This section allows you to configure which webhook topics you want to forward to Slack/Teams and how the system is processing the webhooks.
-            </div>
-            <div>
-                To add a new topic, click the "Add Webhook Topic" button and select the topic you want. From there, you will be able to assign a "channel" to each event type:
-                <ul>
-                    <li>"disabled": the event will be discarded by the server, and will not be forwarded to Slack/Teams</li>
-                    <li>all the others: the event will be processed by the server, and will be forwarded to Slack/Teams</li>
-                </ul>
-                <div style="margin-top: 1em">
-                    <b>Note about "audit" topic</b>
-                </div>
-                <div>
-                    The "audit" topic allows you to list a number of "approved" administrators and API Tokens. This will allow you to differentiate actions done by "approved" administrators/API Tokens and actions done by others. For example, you can "disable" the "approved_admins"
-                    and send the "other_admins" notifications in the "warning" channel to get warned when non approved admins are doing changes in the organization.
-                </div>
-                <div>
-                    To add new "approved" administrators/API Tokens, just add their email address or the API Token key in the "Approved Admins" field.
-                </div>
+<h2 mat-dialog-title>How it works</h2>
+<mat-dialog-content class="help">
+  <p>
+    This app receives webhook messages from Juniper Mist and forwards them to Slack or Microsoft Teams.
+    When you save the configuration, it automatically creates or updates the webhook in your Mist organization based on the topics you enabled.
+  </p>
 
-            </div>
+  <ol class="steps">
+    <li>
+      <h3>Choose the webhook topics</h3>
+      <p>Click <b>Add topic</b> and select the Mist topics you want to receive. For each event of a topic, choose the channel it is sent to:</p>
+      <ul>
+        <li><b>Don't forward</b>: the event is discarded by the app.</li>
+        <li><b>critical</b>, <b>warning</b>, <b>info</b>, <b>debug</b> or <b>default</b>: the event is forwarded to the incoming webhook URL configured for this channel.</li>
+      </ul>
+      <p>Use the filter and the <b>Set all events</b> button to quickly update many events at once.</p>
+    </li>
+    <li>
+      <h3>Configure the notifications</h3>
+      <p>
+        Enable Slack and/or Teams and paste one incoming webhook URL per channel. Each URL is tied to a Slack or Teams channel.
+        All the URLs are optional, but messages assigned to a channel without URL are not delivered.
+        The <b>default</b> channel is used for events that are not yet known by this app.
+      </p>
+      <ul class="links">
+        <li><a href="https://api.slack.com/messaging/webhooks#getting_started" target="_blank" rel="noopener">Slack incoming webhooks</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook" target="_blank" rel="noopener">Teams incoming webhooks</a></li>
+      </ul>
+    </li>
+    <li>
+      <h3>Save the configuration</h3>
+      <p>Click <b>Save configuration</b>. The settings are stored encrypted, and the webhook is created or updated in Mist.</p>
+    </li>
+  </ol>
 
-
-            <mat-divider style="margin: 2em 0 .5em;"></mat-divider>
-            <h3>Notification </h3>
-            <div>
-                This section allows you to configure how the system is forwarding the messages to your Slack/Teams account. To do so, it is using "Incoming Webhooks" for both of them, which means the system send a HTTPS POST message to a specific URL, each URL being
-                tied to a Slack/Teams channel.
-            </div>
-            <div>
-                To configure Slack/Teams, click the "Add Notification" button and configure the incoming webhook URLs:
-                <ul>
-                    <li>it is required to configure one URL for each channel you want to received ("debug", "info", "warning", "critical"). The "default" channel is mainly used to send events that are not yet listed by this application.</li>
-                    <li>all of them are optional, but if you are not configuring them, you will not receive the messages assigned to the corresponding channel</li>
-                </ul>
-                You can find help to get your Teams/Slack incoming webhook URLs here:
-                <ul>
-                    <li><a href="https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook" target="_blank" style="flex-direction: row;box-sizing: border-box;display: flex;text-decoration: none;color: #0098a5;align-items: center;"><span>Teams incoming Webhook</span> <mat-icon style="margin-left: .5em;height: 15px;font-size: 15px;">launch</mat-icon></a></li>
-                    <li><a href="https://api.slack.com/messaging/webhooks#getting_started" target="_blank" style="flex-direction: row;box-sizing: border-box;display: flex;text-decoration: none;color: #0098a5;align-items: center;">Slack incoming Webhook <mat-icon style="margin-left: .5em;height: 15px;font-size: 15px;">launch</mat-icon></a></li>
-                </ul>
-            </div>
-        </div>
-    </mat-dialog-content>
-    <mat-dialog-actions class="flex row end-center">
-        <button mat-button mat-dialog-close color="primary">Close</button>
-    </mat-dialog-actions>
-</div>
+  <h3>About the Audits topic</h3>
+  <p>
+      You can list “approved” admins (email address) and API tokens (token name). Their changes are reported as <code>approved_admins</code>,
+      and all the other changes as <code>other_admins</code>. For example, you can stop forwarding <code>approved_admins</code> and send
+      <code>other_admins</code> to the warning channel to be alerted when someone else changes the organization.
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" mat-dialog-close>Close</button>
+</mat-dialog-actions>

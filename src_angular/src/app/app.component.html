@@ -1,8 +1,20 @@
-<mat-toolbar style="background-color: rgb(236 236 236); color: gray" class="flex row start-center">
-    <img height="50%" alt="Mist Logo" src="/static/images/juniper.png" />
-    <span style="-webkit-font-smoothing: antialiased;margin-left: 1em;font-weight: lighter;letter-spacing: normal;">Mist Webhook Translator</span>
-</mat-toolbar>
+<header class="app-header">
+  <a class="brand" routerLink="/" aria-label="Mist Webhook Translator home">
+    <img src="/static/images/juniper.png" alt="Juniper Mist" />
+    <span class="brand-divider" aria-hidden="true"></span>
+    <span class="brand-name">Webhook Translator</span>
+  </a>
+  <span class="spacer"></span>
+  @if (authenticated) {
+    @if (email) {
+      <span class="user user-email" [matTooltip]="email">{{email}}</span>
+    }
+    <button mat-icon-button (click)="logout()" [disabled]="logging_out" matTooltip="Log out" aria-label="Log out">
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
+</header>
 
-
-
-<router-outlet></router-outlet>
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>

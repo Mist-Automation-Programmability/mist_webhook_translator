@@ -1,386 +1,256 @@
-<!-- NAV -->
-<div class="top-nav">
-  <div style="display: flex; flex-direction: row; justify-content: flex-start;">
-    <button mat-icon-button color="primary" aria-label="Help" (click)="openHelp()" matTooltip="Help">
-      <mat-icon>question_mark</mat-icon>
-    </button>
-    <button mat-icon-button color="primary" aria-label="Configuration" (click)="backToOrgs()" matTooltip="Back to Org Selection">
-      <mat-icon>arrow_back_ios_new</mat-icon>
-    </button>
-    <button mat-icon-button color="primary" aria-label="Example icon button with a heart icon" (click)="logout()" matTooltip="Log Out">
-      <mat-icon>logout</mat-icon>
-    </button>
+<div class="page">
+  <!-- HEADER -->
+  <div class="page-header org-header">
+    <div class="org-title">
+      <a mat-button routerLink="/select" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        All organizations
+      </a>
+      <h1>{{org_name || 'Organization'}}</h1>
+      <span class="mono muted">{{org_id}}</span>
+    </div>
+    @if (load_state === 'ready') {
+      <button mat-stroked-button (click)="openHelp()">How it works</button>
+    }
   </div>
-</div>
-<!-- MIST -->
-<mat-card class="status container flex column">
-  <mat-card-content class="flex row">
-    <div style="width: 35%;">
-      <div class="info flex column start-start">
-        <div class="info-title">Org Name: </div>
-        <div class="info-status org-name">{{org_name}}</div>
+
+  @switch (load_state) {
+    <!-- LOADING -->
+    @case ('loading') {
+      <section class="panel">
+        <div class="state-panel" role="status">
+          <mat-spinner diameter="32" strokeWidth="3"></mat-spinner>
+          <span>Loading organization settings…</span>
+        </div>
+      </section>
+    }
+
+    <!-- BANNED -->
+    @case ('banned') {
+      <section class="panel">
+        <div class="state-panel danger" role="alert">
+          <h2>Organization banned</h2>
+          <p>{{banned_message}}</p>
+          <a mat-stroked-button color="primary" routerLink="/select">Back to organizations</a>
+        </div>
+      </section>
+    }
+
+    <!-- ERROR -->
+    @case ('error') {
+      <section class="panel">
+        <div class="state-panel danger" role="alert">
+          <h2>Unable to load this organization</h2>
+          <p>{{load_error}}</p>
+          <div class="state-actions">
+            <a mat-button routerLink="/select">Back to organizations</a>
+            <button mat-flat-button color="primary" (click)="loadOrg()">Try again</button>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- READY -->
+    @case ('ready') {
+      <!-- STATUS -->
+      <section class="status-grid" aria-label="Configuration status">
+        @for (tile of statusTiles; track tile.title) {
+          <div class="panel status-tile" [attr.data-tone]="tile.tone">
+            <span class="status-title">{{tile.title}}</span>
+            <span class="status-label">{{tile.label}}</span>
+            <span class="status-detail muted">{{tile.detail}}</span>
+          </div>
+        }
+      </section>
+
+      <!-- SAVE BAR -->
+      <div class="save-bar panel" [class.dirty]="canSave" role="region" aria-label="Save changes">
+        <div class="save-state" aria-live="polite">
+          @if (saving) {
+            <mat-spinner diameter="18" strokeWidth="2"></mat-spinner>
+            <span>Saving and updating the Mist webhook…</span>
+          } @else if (hasUnsavedChanges) {
+            <span>You have unsaved changes</span>
+          } @else if (canSave) {
+            <span>Save to apply this configuration to the Mist webhook</span>
+          } @else {
+            <span>All changes saved</span>
+          }
+        </div>
+        <span class="spacer"></span>
+        <button mat-button color="warn" (click)="deleteOrgSettings()" [disabled]="saving">Delete configuration</button>
+        <button mat-flat-button color="primary" (click)="saveOrgSettings()" [disabled]="!canSave">Save configuration</button>
       </div>
-    </div>
-    <!-- <div class="info">
-    <div class="info-title">Webhook URL: </div>
-    <div class="info-status" style="width: auto; margin-left: 2em;">{{url}}</div>
-  </div> -->
-  <div class="flex column" style="width: 65%">
-    <div class="info">
-      <div class="info-title">Mist Webhook:</div>
 
-      @if (mist_in_progress) {
-        <div class="info-status">
-          <mat-spinner diameter="15" strokeWidth="2" style="margin-right: 1em;"> </mat-spinner>
-          Update in progress
-        </div>
-      }
-      @if (mist_configured && !mist_in_progress && mist_enabled) {
-        <div class="info-status">
-          <mat-icon style="color: green;">check_circle</mat-icon>
-          Configured
-        </div>
-      }
-      @if (!mist_configured && !mist_in_progress) {
-        <div class="info-status">
-          <mat-icon style="color: red;">dangerous</mat-icon>
-          Not Configured
-        </div>
-      }
-      @if (mist_configured && !mist_enabled && !mist_in_progress) {
-        <div class="info-status" style="color: red;">
-          <mat-icon>dangerous</mat-icon>
-          Currently disabled
-        </div>
-      }
-      @if (mist_updated && !mist_in_progress) {
-        <div class="info-warning flex row start-center">
-          <mat-icon>warning</mat-icon>
-          Must be updated
-        </div>
-      }
-    </div>
+      <div class="dashboard-grid">
+        <!-- TOPICS -->
+        <section class="panel topics-panel" aria-labelledby="topics-title">
+          <div class="panel-header">
+            <div>
+              <h2 id="topics-title">Webhook topics</h2>
+              <p class="muted">Choose which Mist events are forwarded, and to which channel.</p>
+            </div>
+            <span class="spacer"></span>
+            <button mat-stroked-button color="primary" [matMenuTriggerFor]="topicMenu" [disabled]="availableTopics.length === 0">Add topic</button>
+            <mat-menu #topicMenu="matMenu" xPosition="before">
+              @for (topic of availableTopics; track topic.key) {
+                <button mat-menu-item (click)="toggleTopic(topic.key, true)">{{topic.label}}</button>
+              }
+            </mat-menu>
+          </div>
 
-    <div class="info">
-      <div class="info-title">Topics:</div>
-      @if (topics_in_progress) {
-        <div class="info-status">
-          <mat-spinner diameter="15" strokeWidth="2" style="margin-right: 1em;"> </mat-spinner>
-          Update in progress
-        </div>
-      }
-      @if (topics_configured && !topics_in_progress) {
-        <div class="info-status">
-          <mat-icon style="color: green;">check_circle</mat-icon>
-          Configured
-        </div>
-      }
-      @if (!topics_configured && !topics_in_progress) {
-        <div class="info-status">
-          <mat-icon style="color: red;">cancel</mat-icon>
-          Please configure at least one Webhook Topic
-        </div>
-      }
-      @if (topics_updated && !topics_in_progress) {
-        <div class="info-warning flex row start-center">
-          <mat-icon>warning</mat-icon>
-          Not Saved
-        </div>
-      }
-    </div>
-    <div class="info">
-      <div class="info-title">Notifications:</div>
-      @if (notif_in_progress) {
-        <div class="info-status">
-          <mat-spinner diameter="15" strokeWidth="2" style="margin-right: 1em;"> </mat-spinner>
-          Update in progress
-        </div>
-      }
-      @if ((slack_configured || teams_configured) && !notif_in_progress) {
-        <div class="info-status">
-          <mat-icon style="color: green;">check_circle</mat-icon>
-          Configured
-        </div>
-      }
-      @if (!slack_configured && ! teams_configured && !notif_in_progress) {
-        <div class="info-status">
-          <mat-icon style="color: red;">cancel</mat-icon>
-          Please configure at least one Notification
-        </div>
-      }
-      @if ((slack_updated || teams_updated) && !notif_in_progress) {
-        <div class="info-warning flex row start-center">
-          <mat-icon>warning</mat-icon>
-          Not Saved
-        </div>
-      }
-    </div>
-  </div>
-</mat-card-content>
-</mat-card>
+          @if (topics.length === 0) {
+            <div class="state-panel">
+              <h2>No webhook topic enabled</h2>
+              <p>Add a topic to choose which events Mist sends to this app.</p>
+              <button mat-flat-button color="primary" [matMenuTriggerFor]="topicMenu">Add topic</button>
+            </div>
+          } @else {
+            <div class="topic-tabs">
+              <mat-button-toggle-group [value]="selected_topic" (change)="selectTopic($event.value)" aria-label="Enabled topics" hideSingleSelectionIndicator>
+                @for (topic of topics; track topic) {
+                  <mat-button-toggle [value]="topic">
+                    {{topicLabel(topic)}}
+                    <span class="count">{{forwardedEventCount(topic)}}/{{eventCount(topic)}}</span>
+                  </mat-button-toggle>
+                }
+              </mat-button-toggle-group>
+            </div>
 
-<div class="flex column" style="width: 100%;height: calc(100vh - 95px); margin-top: 2em;">
-  <div class="flex row" style="height: 100%;">
-    <!-- TOPICS -->
-    <mat-card class="flex column topic container">
-      <mat-card-title class="flex row space-between-center" style="margin-bottom: 0;">
-        <div>
-          Webhook Topics Configuration
-        </div>
-        <!-- ADD NOTIF -->
-        <div class="flex row end-center">
-          <button mat-raised-button color="primary" [matMenuTriggerFor]="topic" [disabled]="topics.length == 5">Add Webhook Topic</button>
-          <mat-menu #topic="matMenu">
-            @if (!custom_settings.topics_status['alarms']) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleTopic('alarms', true)">
-                <mat-icon>notifications_active</mat-icon>
-                <span>Alarms</span>
-              </button>
-            }
-            @if (!custom_settings.topics_status['audits']) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleTopic('audits', true)">
-                <mat-icon>list</mat-icon>
-                <span>Audits</span>
-              </button>
-            }
-            @if (!custom_settings.topics_status['device-updowns']) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleTopic('device-updowns', true)">
-                <mat-icon>cloud</mat-icon>
-                <span>Device UpDowns</span>
-              </button>
-            }
-            @if (!custom_settings.topics_status['device-events']) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleTopic('device-events', true)">
-                <mat-icon>checklist</mat-icon>
-                <span>Device Events</span>
-              </button>
-            }
-            @if (!custom_settings.topics_status['mxedge-events']) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleTopic('mxedge-events', true)">
-                <mat-icon>checklist</mat-icon>
-                <span>Mist Edge Events</span>
-              </button>
-            }
-          </mat-menu>
-        </div>
-      </mat-card-title>
-      <mat-card-subtitle>
-        <mat-form-field appearance="fill" style="width: 100%;">
-          <mat-label>Webhook Topic</mat-label>
-          <mat-select [(value)]="selected_topic" (selectionChange)="changeTopic()" [disabled]="topics.length == 0">
-            @for (topic of topics; track topic) {
-              <mat-option [value]="topic">
-                <div class="flex row start-center">
-                  <div>
-                    {{topic}}
-                  </div>
+            @if (selected_topic) {
+              <div class="topic-toolbar">
+                <div class="topic-info">
+                  <span class="topic-name">{{selectedTopicMeta?.label}}</span>
+                  <span class="muted">{{selectedTopicMeta?.description}}</span>
                 </div>
-              </mat-option>
+                <span class="spacer"></span>
+                <button mat-button color="warn" (click)="toggleTopic(selected_topic, false)">Remove topic</button>
+              </div>
+
+              <div class="table-toolbar">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dense-field filter-field">
+                  <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+                  <mat-label>Filter events</mat-label>
+                  <input matInput [(ngModel)]="topicFilter" (ngModelChange)="applyTopicFilter()" autocomplete="off">
+                  @if (topicFilter) {
+                    <button mat-icon-button matSuffix (click)="topicFilter = ''; applyTopicFilter()" aria-label="Clear filter">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  }
+                </mat-form-field>
+                <button mat-stroked-button [matMenuTriggerFor]="bulkMenu" [disabled]="dataSource.filteredData.length === 0">
+                  Set {{dataSource.filter ? 'filtered' : 'all'}} events to…
+                </button>
+                <mat-menu #bulkMenu="matMenu" xPosition="before">
+                  <button mat-menu-item (click)="setVisibleChannels('')">Don't forward</button>
+                  @for (channel of channels; track channel) {
+                    <button mat-menu-item (click)="setVisibleChannels(channel)">{{channel}}</button>
+                  }
+                </mat-menu>
+              </div>
+
+              <div class="table-wrapper">
+                <table mat-table [dataSource]="dataSource" class="events-table">
+                  <ng-container matColumnDef="sub_topic">
+                    <th mat-header-cell *matHeaderCellDef>Category</th>
+                    <td mat-cell *matCellDef="let element" class="muted">{{element.sub_topic || '—'}}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="name">
+                    <th mat-header-cell *matHeaderCellDef>Event</th>
+                    <td mat-cell *matCellDef="let element" class="event-name">{{element.name}}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="channel">
+                    <th mat-header-cell *matHeaderCellDef>Channel</th>
+                    <td mat-cell *matCellDef="let element">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="dense-field channel-field">
+                        <mat-select [(value)]="element.channel" (selectionChange)="topicsUpdated()" [aria-label]="'Channel for ' + element.name">
+                          <mat-option value="">Don't forward</mat-option>
+                          @for (channel of channels; track channel) {
+                            <mat-option [value]="channel">{{channel}}</mat-option>
+                          }
+                        </mat-select>
+                      </mat-form-field>
+                    </td>
+                  </ng-container>
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.off]="!row.channel"></tr>
+                  <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell no-data muted" [attr.colspan]="displayedColumns.length">No event matches “{{topicFilter}}”.</td>
+                  </tr>
+                </table>
+              </div>
+              <mat-paginator [pageSize]="25" [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons aria-label="Select events page"></mat-paginator>
+
+              @if (selected_topic === 'audits') {
+                <div class="admins">
+                  <h3>Approved admins</h3>
+                  <p class="muted">Changes made by these admins (email address) or API tokens (token name) are reported as “approved_admins”. All the other changes are reported as “other_admins”.</p>
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Approved admins and API tokens</mat-label>
+                    <mat-chip-grid #chipList aria-label="Approved admins">
+                      @for (admin of custom_settings.mist_settings.approved_admins; track admin) {
+                        <mat-chip-row (removed)="remove(admin)">
+                          {{admin}}
+                          <button matChipRemove [attr.aria-label]="'Remove ' + admin">
+                            <mat-icon>cancel</mat-icon>
+                          </button>
+                        </mat-chip-row>
+                      }
+                      <input placeholder="Add an email or token name…" [matChipInputFor]="chipList"
+                        [matChipInputSeparatorKeyCodes]="separatorKeysCodes" (matChipInputTokenEnd)="add($event)">
+                    </mat-chip-grid>
+                    <mat-hint>Press Enter, comma or semicolon to add</mat-hint>
+                  </mat-form-field>
+                </div>
+              }
             }
-          </mat-select>
-        </mat-form-field>
-      </mat-card-subtitle>
-      <mat-card-content class="flex column start-stretch" style="flex: auto;">
-        @if (!selected_topic && topics.length > 0) {
-          <div style="color: gray;" class="flex column center-center">
-            <mat-icon>
-              north
-            </mat-icon>
-            <div>
-              Please SELECT a topic above or ADD a new one...
-            </div>
-          </div>
-        }
-        @if (topics.length == 0) {
-          <div style="color: gray;" class="flex column center-center">
-            <mat-icon>
-              north
-            </mat-icon>
-            <div>
-              Please ADD a Webhook Topic...
-            </div>
-          </div>
-        }
-        @if (selected_topic) {
-          <div class="flex column">
-            <div class="flex row space-between-start">
-              <button mat-stroked-button color="primary" (click)="toggleTopic(selected_topic, false)" style="margin-left: 1em;">Disable</button>
-              <mat-paginator [pageSizeOptions]="[10,25, 50]" showFirstLastButtons aria-label="Select page">
-              </mat-paginator>
-            </div>
-            <div class="topic-table" style="max-height: 50em; overflow: auto;">
-              <table mat-table [dataSource]="dataSource" style="width: 100%;">
-                <!--- Note that these columns can be defined in any order.
-                The actual rendered columns are set as a property on the row definition" -->
-                <!-- sub_topic Column -->
-                <ng-container matColumnDef="sub_topic">
-                  <th mat-header-cell *matHeaderCellDef> Sub Topic </th>
-                  <td mat-cell *matCellDef="let element"> {{element.sub_topic}} </td>
-                </ng-container>
-                <!-- name Column -->
-                <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef> Event Type </th>
-                  <td mat-cell *matCellDef="let element"> {{element.name}} </td>
-                </ng-container>
-                <!-- channel Column -->
-                <ng-container matColumnDef="channel">
-                  <th mat-header-cell *matHeaderCellDef> Channel </th>
-                  <td mat-cell *matCellDef="let element">
-                    <mat-form-field appearance="outline" style="width: 10em;margin-top: .2em; margin-bottom: -1.2em;">
-                      <mat-select [(value)]="element.channel" (selectionChange)="topicsUpdated()">
-                        <mat-option value="">-- Disabled --</mat-option>
-                        @for (channel of channels; track channel) {
-                          <mat-option [value]="channel">
-                            <div class="flex row start-center">
-                              <div>
-                                {{channel}}
-                              </div>
-                            </div>
-                          </mat-option>
-                        }
-                      </mat-select>
-                    </mat-form-field>
-                  </td>
-                </ng-container>
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-            </div>
-            @if (selected_topic=='audits') {
-              <div class="flex column" style="margin: 3em 1em">
-                <div>You can define here the list of approved admins (with admin email address) or approved API tokens (with token name):</div>
-                <mat-form-field>
-                  <mat-label>Approved Admins</mat-label>
-                  <mat-chip-grid #chipList aria-label="Approved Admins">
-                    @for (admin of custom_settings.mist_settings.approved_admins; track admin) {
-                      <mat-chip-row (removed)="remove(admin)">
-                        {{admin}}
-                        <button matChipRemove>
-                          <mat-icon>cancel</mat-icon>
-                        </button>
-                      </mat-chip-row>
+          }
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <div class="notif-column">
+          @for (notif of notifConfigs; track notif.key) {
+            <section class="panel notif-panel" [class.enabled]="notifSettings(notif.key).enabled" [attr.aria-label]="notif.name + ' notifications'">
+              <div class="panel-header">
+                <img class="notif-logo" [src]="notif.logo" alt="" aria-hidden="true" />
+                <div>
+                  <h2>{{notif.name}}</h2>
+                  <p class="muted">
+                    @if (notifSettings(notif.key).enabled) {
+                      {{configuredChannelCount(notif.key)}} of {{channels.length}} channels configured
+                    } @else {
+                      Disabled
                     }
-                    <input placeholder="New Admin..." #fruitInput [formControl]="approvedAdminsCtrl" [matChipInputFor]="chipList" [matChipInputSeparatorKeyCodes]="separatorKeysCodes" (matChipInputTokenEnd)="add($event)">
-                  </mat-chip-grid>
-                </mat-form-field>
+                  </p>
+                </div>
+                <span class="spacer"></span>
+                <mat-slide-toggle color="primary" [checked]="notifSettings(notif.key).enabled"
+                  (change)="toggleNotif(notif.key, $event.checked)" [aria-label]="'Forward messages to ' + notif.name"></mat-slide-toggle>
               </div>
-            }
-          </div>
-        }
-      </mat-card-content>
-    </mat-card>
-    <div class="flex column">
-
-      <mat-card class="flex column container" style="background-color: #f3f3f3; box-shadow: none">
-        <mat-card-actions style="display: flex;justify-content: space-between;margin: 0 1em;padding: 0;">
-          <button mat-stroked-button style="border-color: red; color: red;" (click)="deleteOrgSettings()">Delete Configuration</button>
-          <button mat-raised-button color="primary" [matMenuTriggerFor]="notif" [disabled]="custom_settings.slack_settings.enabled && custom_settings.teams_settings.enabled">Add
-          Notification</button>
-          <mat-menu #notif="matMenu">
-            @if (!custom_settings.slack_settings.enabled) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleNotif('slack', true)">
-                <img class="notif icon" alt="Slack" src="/static/images/slack.png" />
-                <span>Slack</span>
-              </button>
-            }
-            @if (!custom_settings.teams_settings.enabled) {
-              <button mat-menu-item class="flex row start-center" (click)="toggleNotif('teams', true)">
-                <img class="notif icon" alt="Teams" src="/static/images/teams_v2.png" />
-                <span>Teams</span>
-              </button>
-            }
-          </mat-menu>
-          <button mat-raised-button color="primary" (click)="saveOrgSettings()" [disabled]="!slack_updated && !teams_updated && !topics_updated && mist_configured && !mist_updated && mist_enabled">Save
-          Configuration</button>
-          <!-- <button mat-stroked-button color="primary" [disabled]="!mist_updated" (click)="configureOrgWebhook()">Update Mist Webhook</button> -->
-          <!-- <button mat-stroked-button color="primary" (click)="configureOrgWebhook()">Update Mist Webhook</button> -->
-        </mat-card-actions>
-      </mat-card>
-
-      <!-- SLACK -->
-      @if (!custom_settings.teams_settings.enabled && !custom_settings.slack_settings.enabled) {
-        <mat-card class="flex column container" style="background-color: #f3f3f3; box-shadow: none;">
-          <mat-card-content class="flex column center-center" style="color: gray;">
-            <mat-icon>
-              north
-            </mat-icon>
-            <div>
-              Please ADD a notification above...
-            </div>
-          </mat-card-content>
-        </mat-card>
-      }
-      @if (custom_settings.slack_settings.enabled) {
-        <mat-card class="flex column container">
-          <mat-card-title class="flex row space-between-center" style="padding: 1em;">
-            <div class="flex row start-center">
-              <img class="notif icon" alt="Slack" src="/static/images/slack.png" />
-              <span>Slack Notifications</span>
-            </div>
-            <div>
-              <button mat-stroked-button style="margin-right: 1em" (click)="openNewTab('https://api.slack.com/messaging/webhooks#getting_started')">Slack
-              Incoming Webhook Help</button>
-              <button mat-stroked-button color="primary" (click)="toggleNotif('slack', false)">Disable</button>
-            </div>
-          </mat-card-title>
-          <mat-card-content>
-            @for (channel of channels; track channel) {
-              <div>
-                <mat-form-field appearance="fill" style="width: 100%">
-                  <mat-label>
-                    <span class="flex row start-center">
-                      Channel "{{channel}}"
-                      @if (channel == 'default') {
-                        <span style="margin-left: 1em;">(Only used for webhook
-                        messages not supported by the app)</span>
+              @if (notifSettings(notif.key).enabled) {
+                <div class="panel-body">
+                  <p class="muted notif-help">
+                    Paste one incoming webhook URL per channel.
+                    <a [href]="notif.help" target="_blank" rel="noopener">How to get an incoming webhook URL</a>
+                  </p>
+                  @for (channel of channels; track channel) {
+                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-width url-field">
+                      <mat-label>{{channel}}</mat-label>
+                      <input matInput type="url" autocomplete="off" spellcheck="false" [placeholder]="notif.placeholder"
+                        [value]="notifSettings(notif.key).url[channel]" (blur)="updateNotifUrl(notif.key, channel, $event)">
+                      @if (isInvalidUrl(notifSettings(notif.key).url[channel])) {
+                        <mat-hint class="hint-error">The URL should start with https://</mat-hint>
+                      } @else if (channel === 'default') {
+                        <mat-hint>Used for events not known by this app. Also fills the empty channels.</mat-hint>
                       }
-                    </span>
-                  </mat-label>
-                  <input matInput placeholder="https://hooks.slack.com/services/XXXXXXXX/XXXXXXXXX/XXXXXXXXXXX" [value]="custom_settings.slack_settings.url[channel]" (blur)="updateNotifUrl('slack', channel, $event)">
-                </mat-form-field>
-              </div>
-            }
-          </mat-card-content>
-        </mat-card>
-      }
-      <!-- TEAMS -->
-      @if (custom_settings.teams_settings.enabled) {
-        <mat-card class="flex column container">
-          <mat-card-title class="flex row space-between-center" style="padding: 1em;">
-            <div class="flex row start-center">
-              <img class="notif icon" alt="Teams" src="/static/images/teams_v2.png" />
-              <span style="margin-left: .5em">Teams Notifications</span>
-            </div>
-            <div>
-              <button mat-stroked-button style="margin-right: 1em" (click)="openNewTab('https://docs.microsoft.com/en-us/microsoftteams/platform/webhooks-and-connectors/how-to/add-incoming-webhook')">Teams
-              Incoming Webhook Help</button>
-              <button mat-stroked-button color="primary" (click)="toggleNotif('teams', false)">Disable</button>
-            </div>
-          </mat-card-title>
-          <mat-card-content>
-            @for (channel of channels; track channel) {
-              <div>
-                <mat-form-field appearance="fill" style="width: 100%">
-                  <mat-label>
-                    <span class="flex row start-center">
-                      Channel "{{channel}}"
-                      @if (channel == 'default') {
-                        <span style="margin-left: 1em;">(Only used for webhook
-                        messages not supported by the app)</span>
-                      }
-                    </span>
-                  </mat-label>
-                  <input matInput placeholder="https://outlook.office.com/webhook/xxxxxxxxxxxx/IncomingWebhook/xxxxxxxxxxx/xxxxxxxxxxx" [value]="custom_settings.teams_settings.url[channel]" (blur)="updateNotifUrl('teams', channel, $event)">
-                </mat-form-field>
-              </div>
-            }
-          </mat-card-content>
-        </mat-card>
-      }
-      <!-- ADD NOTIF -->
-      <!-- <div fxLayout="row" fxLayoutAlign="end center" style="padding: 2.5em;">
-
-    </div> -->
-  </div>
-</div>
+                    </mat-form-field>
+                  }
+                </div>
+              }
+            </section>
+          }
+        </div>
+      </div>
+    }
+  }
 </div>

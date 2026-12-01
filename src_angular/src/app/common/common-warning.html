@@ -1,12 +1,12 @@
-<h1 mat-dialog-title>Just one last question...</h1>
-<mat-dialog-content style="margin-bottom: 3em;" class="flex column">
-  @for (message of data.message; track message) {
-    <div>
-      {{message}}
-    </div>
+<h2 mat-dialog-title>{{data.title || 'Please confirm'}}</h2>
+<mat-dialog-content>
+  @for (message of data.message; track $index) {
+    @if (message) {
+      <p>{{message}}</p>
+    }
   }
 </mat-dialog-content>
-<mat-dialog-actions style="justify-content: space-around;" class="flex row">
-  <button mat-raised-button (click)="cancel()">Cancel</button>
-  <button mat-stroked-button [ngStyle]="{'color': data.color, 'border-color': data.color}" (click)="ok()">Continue</button>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()" cdkFocusInitial>Cancel</button>
+  <button mat-flat-button [color]="data.danger ? 'warn' : 'primary'" (click)="ok()">{{data.confirmLabel || 'Continue'}}</button>
 </mat-dialog-actions>

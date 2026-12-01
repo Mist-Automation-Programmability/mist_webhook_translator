@@ -1,7 +1,7 @@
-<h1 mat-dialog-title>Oops...</h1>
-<div mat-dialog-content>
-    <span> {{data}}</span>
-</div>
-<div mat-dialog-actions style="justify-content: space-around;" class="flex row">
-    <button mat-raised-button color="accent" (click)="ok()">Ok</button>
-</div>
+<h2 mat-dialog-title>Something went wrong</h2>
+<mat-dialog-content>
+  <p>{{data}}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" (click)="ok()" cdkFocusInitial>Close</button>
+</mat-dialog-actions>

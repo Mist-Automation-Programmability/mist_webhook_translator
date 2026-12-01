@@ -15,3 +15,7 @@ MONGO_DB=wh_translator
 MONGO_KEY=xxxxxxxxxxxxxxxxxxxxxxxx
 ABOUT_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxx
 
+# Comma-separated list of org_ids to ban (webhook messages dropped, UI access blocked)
+#BANNED_ORGS=
+# Contact displayed to admins of a banned org
+#BANNED_ORGS_CONTACT=
