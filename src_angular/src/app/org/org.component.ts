@@ -11,9 +11,10 @@ export interface Org {
 }
 
 @Component({
-  selector: 'app-org',
-  templateUrl: './org.component.html',
-  styleUrls: ['./org.component.css']
+    selector: 'app-org',
+    templateUrl: './org.component.html',
+    styleUrls: ['./org.component.css'],
+    standalone: false
 })
 export class OrgComponent implements OnInit {
 

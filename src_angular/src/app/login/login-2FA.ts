@@ -4,6 +4,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 @Component({
     selector: 'login-2fa',
     templateUrl: 'login-2fa.html',
+    standalone: false
 })
 export class TwoFactorDialog {
     public twoFactor: string;

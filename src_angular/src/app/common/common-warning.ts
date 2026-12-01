@@ -9,6 +9,7 @@ interface DataElement {
 @Component({
     selector: 'common-warning',
     templateUrl: 'common-warning.html',
+    standalone: false
 })
 export class WarningDialog {
     constructor(

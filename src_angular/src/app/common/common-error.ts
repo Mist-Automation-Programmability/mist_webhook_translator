@@ -8,6 +8,7 @@ export interface ErrorData {
 @Component({
     selector: 'common-error',
     templateUrl: 'common-error.html',
+    standalone: false
 })
 export class ErrorDialog {
 
