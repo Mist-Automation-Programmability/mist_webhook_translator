@@ -51,65 +51,65 @@ $mist-red-palette: (
     900: #870101,
     contrast: (50: rgba(black, 0.87), 100: rgba(black, 0.87), 200: rgba(black, 0.87), 300: rgba(black, 0.87), 400: white, 500: white, 600: white, 700: white, 800: white, 900: white)
 );
-$mist-primary: mat.define-palette($mist-blue-palette, 900, 300, 900);
-$mist-accent: mat.define-palette($mist-green-palette, 800, 300, 900);
-$mist-warn: mat.define-palette($mist-red-palette, 800, 300, 900);
+$mist-primary: mat.m2-define-palette($mist-blue-palette, 900, 300, 900);
+$mist-accent: mat.m2-define-palette($mist-green-palette, 800, 300, 900);
+$mist-warn: mat.m2-define-palette($mist-red-palette, 800, 300, 900);
 
 
             
-$mist-typography-styles-headline1: mat.define-typography-level(
+$mist-typography-styles-headline1: mat.m2-define-typography-level(
   $font-family: unquote("Roboto"),
   $font-size: 34px
 );
-$mist-typography-styles-headline2: mat.define-typography-level(
+$mist-typography-styles-headline2: mat.m2-define-typography-level(
   $font-family: unquote("Roboto"),
   $font-size: 30px
 );
-$mist-typography-styles-headline3: mat.define-typography-level(
+$mist-typography-styles-headline3: mat.m2-define-typography-level(
   $font-family: unquote("Roboto"),
   $font-size: 24px
 );
-$mist-typography-styles-headline4: mat.define-typography-level(
+$mist-typography-styles-headline4: mat.m2-define-typography-level(
   $font-family: unquote("Roboto"),
   $font-size: 22px
 );
-$mist-typography-styles-headline5: mat.define-typography-level(
+$mist-typography-styles-headline5: mat.m2-define-typography-level(
   $font-family: unquote("Roboto"),
   $font-size: 18px
 );
-$mist-typography-styles-headline6: mat.define-typography-level(
+$mist-typography-styles-headline6: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 16px
 );
-$mist-typography-styles-body1: mat.define-typography-level(
+$mist-typography-styles-body1: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 12px
 );
-$mist-typography-styles-body2: mat.define-typography-level(
+$mist-typography-styles-body2: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 12px
 );
-$mist-typography-styles-subtitle1: mat.define-typography-level(
+$mist-typography-styles-subtitle1: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
   $font-size: 14px
 );
-$mist-typography-styles-subtitle2: mat.define-typography-level(
+$mist-typography-styles-subtitle2: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 11px
 );
-$mist-typography-styles-button: mat.define-typography-level(
+$mist-typography-styles-button: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 12px
 );
-$mist-typography-styles-overline: mat.define-typography-level(
+$mist-typography-styles-overline: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 12px
 );
-$mist-typography-styles-caption: mat.define-typography-level(
+$mist-typography-styles-caption: mat.m2-define-typography-level(
     $font-family: unquote("Roboto"),
     $font-size: 10px
 );
-$mist-typography-config: mat.define-typography-config(
+$mist-typography-config: mat.m2-define-typography-config(
   $headline-1: $mist-typography-styles-headline1,
   $headline-2: $mist-typography-styles-headline2,
   $headline-3: $mist-typography-styles-headline3,
@@ -122,7 +122,7 @@ $mist-typography-config: mat.define-typography-config(
   $caption: $mist-typography-styles-caption,
 );
 
-$mist-theme: mat.define-light-theme((color:(primary:$mist-primary, accent: $mist-accent, warn: $mist-warn),
+$mist-theme: mat.m2-define-light-theme((color:(primary:$mist-primary, accent: $mist-accent, warn: $mist-warn),
             typography: $mist-typography-config
         ));
 
