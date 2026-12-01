@@ -1,6 +1,6 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
-import { provideHttpClient, withInterceptorsFromDi, withJsonpSupport } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withJsonpSupport, withXhr } from '@angular/common/http';
 import { APP_BASE_HREF } from '@angular/common';
 
 import { ReactiveFormsModule } from '@angular/forms';
@@ -99,7 +99,7 @@ import { TypeofPipe } from '@src/app/common/pipe-typeof';
             provide: APP_BASE_HREF,
             useValue: ''
         },
-        provideHttpClient(withInterceptorsFromDi(), withJsonpSupport())
+        provideHttpClient(withXhr(), withInterceptorsFromDi(), withJsonpSupport())
     ] })
 export class AppModule {
   // Diagnostic only: inspect router configuration

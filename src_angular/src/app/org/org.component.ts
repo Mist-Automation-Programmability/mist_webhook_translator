@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { SessionService } from '../services/session.service'
 
 export interface Org {
-  id: string;
+  org_id: string;
   name: string;
   //role: string;
 }
@@ -14,6 +14,7 @@ export interface Org {
     selector: 'app-org',
     templateUrl: './org.component.html',
     styleUrls: ['./org.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class OrgComponent implements OnInit {

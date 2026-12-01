@@ -260,7 +260,7 @@
                         </button>
                       </mat-chip-row>
                     }
-                    <input placeholder="New Admin..." #fruitInput [formControl]="approvedAdminsCtrl" [matAutocomplete]="auto" [matChipInputFor]="chipList" [matChipInputSeparatorKeyCodes]="separatorKeysCodes" (matChipInputTokenEnd)="add($event)">
+                    <input placeholder="New Admin..." #fruitInput [formControl]="approvedAdminsCtrl" [matChipInputFor]="chipList" [matChipInputSeparatorKeyCodes]="separatorKeysCodes" (matChipInputTokenEnd)="add($event)">
                   </mat-chip-grid>
                 </mat-form-field>
               </div>
@@ -326,7 +326,7 @@
           <mat-card-content>
             @for (channel of channels; track channel) {
               <div>
-                <mat-form-field appearance="" style="width: 100%">
+                <mat-form-field appearance="fill" style="width: 100%">
                   <mat-label>
                     <span class="flex row start-center">
                       Channel "{{channel}}"
@@ -360,7 +360,7 @@
           <mat-card-content>
             @for (channel of channels; track channel) {
               <div>
-                <mat-form-field appearance="" style="width: 100%">
+                <mat-form-field appearance="fill" style="width: 100%">
                   <mat-label>
                     <span class="flex row start-center">
                       Channel "{{channel}}"
